@@ -5,17 +5,25 @@
     content="width=device-width,initial-scale=1"
   />
   <title>Pulse · Monitor local</title>
-  <link rel="icon" href="/static/pulse.svg" />
-  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="icon" href="static/pulse.svg" />
+  <link rel="stylesheet" href="static/style.css" />
   <header>
-    <h1><img width="46" alt="" src="/static/pulse.svg" />Pulse</h1>
-    <button id="exportCsv" disabled>Exportar CSV ↓</button>
+    <h1><img width="46" alt="" src="static/pulse.svg" />Pulse</h1>
+    <div class="actions">
+      <input hidden type="file" id="csv" accept=".csv,text/csv" />
+      <button hidden id="reset">Voltar ao exemplo</button>
+      <button hidden id="importCsv">Abrir CSV ↑</button>
+      <button id="exportCsv" disabled>Exportar CSV ↓</button>
+    </div>
   </header>
   <main>
     <div class="bar">
       <div><span id="status">Conectando</span> <time></time></div>
       <button id="pause">Ⅱ Pausar</button>
     </div>
+    <p data-browser hidden id="message" role="status">
+      Abra um CSV do Pulse para analisar suas próprias leituras.
+    </p>
     <div class="channels" aria-label="Métrica exibida" role="group">
       <button aria-pressed="true">
         CPU <strong>—</strong><small>Processador</small>
@@ -49,11 +57,11 @@
       <div class="bar" id="stats"></div>
     </div>
     <section>
-      <h2>Leitura do sistema</h2>
+      <h2>Diagnóstico</h2>
       <div id="alerts" role="status"></div>
       <details>
         <summary>Como interpretar os dados</summary>
-        <p>
+        <p data-local>
           As leituras vêm do computador que executa o servidor local. A coleta
           ocorre a cada 3 segundos enquanto esta página está ativa. Lacunas no
           gráfico indicam períodos sem coleta. Cada ponto representa uma
@@ -64,14 +72,26 @@
           partir de 90% ou disco a partir de 90% de uso ou com menos de 5 GiB
           livres. São sinais para investigar. O monitor não modifica o sistema.
         </p>
-        <p>
+        <p data-local>
           O histórico agregado fica em SQLite. Ao coletar, o Pulse descarta
           leituras com mais de 24 horas. O CSV inclui apenas o intervalo
           selecionado.
         </p>
+        <p hidden data-browser>
+          O exemplo gera dados simulados a cada três segundos. Para acompanhar
+          seu computador em tempo real,
+          <a href="https://github.com/castromdev/pulse#executar"
+            >instale o Pulse local</a
+          >. O CSV exportado pelo aplicativo pode ser aberto aqui sem sair do
+          navegador.
+        </p>
       </details>
     </section>
   </main>
-  <footer><span id="system"></span><span>pulse / castro</span></footer>
-  <script src="/static/pulse.js"></script>
+  <footer>
+    <span id="system"></span
+    ><a href="https://github.com/castromdev/pulse">pulse / castro ↗</a>
+  </footer>
+  <script src="static/source.js"></script>
+  <script src="static/pulse.js"></script>
 </html>

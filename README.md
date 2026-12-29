@@ -2,6 +2,8 @@
 
 Monitor local de CPU, memória e armazenamento. O painel exibe leituras reais, permite pausar o gráfico e exportar o intervalo visível em CSV. Funciona sem conta e sem serviços de telemetria.
 
+[Abrir no navegador](https://castromdev.github.io/pulse/) para explorar dados simulados ou analisar um CSV real exportado pelo aplicativo. A leitura do arquivo ocorre no próprio navegador. Para gerar os arquivos do site em `docs/`, execute `python build_static.py`.
+
 ## Executar
 
 Use Python 3.12. Na pasta do repositório, execute em um terminal macOS ou Linux.

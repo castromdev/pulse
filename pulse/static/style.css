@@ -202,3 +202,35 @@ footer {
     font-size: 8vw;
   }
 }
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#message {
+  font-size: 14px;
+  color: var(--gray);
+}
+a {
+  color: var(--lime);
+  text-underline-offset: 3px;
+}
+#system + a {
+  color: inherit;
+}
+@media (max-width: 540px) {
+  header {
+    flex-wrap: wrap;
+  }
+  .actions {
+    justify-content: flex-start;
+    gap: 5px;
+  }
+  .actions button {
+    padding: 7px;
+  }
+  header h1 {
+    font-size: 26px;
+  }
+}

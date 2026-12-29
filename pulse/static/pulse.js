@@ -1,3 +1,5 @@
+const CSV_HEADER =
+  "time_utc,cpu_pct,ram_pct,disk_pct,available_memory_bytes,free_disk_bytes";
 const SAMPLE_SECONDS = 3;
 const $ = (s) => document.querySelector(s);
 const buttons = [...document.querySelectorAll(".channels button")];
@@ -86,7 +88,7 @@ function renderMetrics(data, limit) {
     (r) => last[0] - r[0] <= limit * SAMPLE_SECONDS,
   );
   const desc = [
-    data.threads + " threads",
+    data.threads ? data.threads + " threads" : "Processador",
     gb(last[4]) + " livres",
     gb(last[5]) + " livres",
   ];
@@ -95,17 +97,18 @@ function renderMetrics(data, limit) {
       last[i + 1].toFixed(1).replace(".", ",") + "%";
     b.querySelector("small").textContent = desc[i];
   });
-  $("#status").textContent = "Ao vivo";
+  $("#status").textContent = data.label || "Ao vivo";
   $("time").textContent = clock(last[0]);
   $("#system").textContent =
+    data.description ||
     data.system +
-    " / " +
-    data.architecture +
-    " · " +
-    gb(data.memory) +
-    " RAM · " +
-    gb(data.volume) +
-    " disco";
+      " / " +
+      data.architecture +
+      " · " +
+      gb(data.memory) +
+      " RAM · " +
+      gb(data.volume) +
+      " disco";
   const alerts = data.alerts.length
     ? data.alerts
     : ["Nenhum limite de alerta atingido nas leituras disponíveis."];
@@ -126,9 +129,7 @@ async function update() {
   const id = ++version,
     n = Number($("select").value);
   try {
-    const resp = await fetch("/metrics?limit=" + n, { cache: "no-store" });
-    if (!resp.ok) throw Error();
-    const data = await resp.json();
+    const data = await getMetrics(n);
     if (id !== version) return;
     renderMetrics(data, n);
   } catch {
@@ -145,7 +146,7 @@ $("#pause").onclick = () => {
 };
 $("#exportCsv").onclick = () => {
   const csv = [
-    "time_utc,cpu_pct,ram_pct,disk_pct,available_memory_bytes,free_disk_bytes",
+    CSV_HEADER,
     ...records.map(([t, ...r]) =>
       [new Date(t * 1000).toISOString(), ...r].join(","),
     ),
