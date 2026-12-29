@@ -10,14 +10,14 @@ Use Python 3.12. Na pasta do repositório, execute em um terminal macOS ou Linux
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python iniciar.py
+python run.py
 ```
 
 Abra [Pulse](http://127.0.0.1:8097/) e deixe a aba visível por 20 segundos. Alterne entre os três gráficos e compare a última leitura com o CSV. Para encerrar o servidor, use Control + C.
 
 ## Como funciona
 
-O [painel em JavaScript](pulse/static/pulse.js) consulta `GET /medidas` a cada três segundos enquanto ativo. A [API FastAPI](pulse/app.py) usa psutil para medir a máquina que executa o servidor. O gráfico em Canvas marca os períodos sem amostras com lacunas. Pausar uma aba não interrompe outra que esteja coletando dados.
+O [painel em JavaScript](pulse/static/pulse.js) consulta `GET /metrics` a cada três segundos enquanto ativo. A [API FastAPI](pulse/app.py) usa psutil para medir a máquina que executa o servidor. O gráfico em Canvas marca os períodos sem amostras com lacunas. Pausar uma aba não interrompe outra que esteja coletando dados.
 
 | Sinal | Quando aparece o aviso |
 | --- | --- |

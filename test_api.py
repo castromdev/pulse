@@ -1,35 +1,39 @@
 from fastapi.testclient import TestClient
-from pulse import app as pulse
+
+from pulse import history
+from pulse.app import app
+from pulse.metrics import Sample, alerts
 
 
-def test_cpu():
-    r = [(t, 87, 15, 20, 200, 15 * 1024**3) for t in range(0, 15, 3)]
-    assert not pulse.diagnostico(r[:-1])
-    assert "CPU" in pulse.diagnostico(r)[0]
-    assert not pulse.diagnostico([(-100, *r[0][1:]), *r[1:]])
+def reading(timestamp, cpu=85, memory=15, disk=20, free=15 * 1024**3):
+    return Sample(timestamp, cpu, memory, disk, 200, free)
 
 
-def test_ram_disco():
-    assert len(pulse.diagnostico([(0, 1, 93, 50, 300, 1000)])) == 2
+def test_cpu_requires_five_consecutive_recent_samples():
+    samples = [reading(t) for t in range(0, 15, 3)]
+    assert not alerts(samples[:-1])
+    assert "CPU" in alerts(samples)[0]
+    assert not alerts([reading(-100), *samples[1:]])
+    assert not alerts([reading(0, 84), *samples[1:]])
 
 
-def test_historico(monkeypatch, tmp_path):
-    monkeypatch.setattr(pulse, "DB", tmp_path / "teste.sqlite")
-    cli = TestClient(pulse.app)
-    r = cli.get("/medidas?limite=1").json()
-    assert len(r["dados"]) == 1 and len(r["dados"][0]) == 6
-    assert cli.get("/medidas?limite=1201").status_code == 422
+def test_memory_and_disk_alerts():
+    assert len(alerts([reading(0, memory=93, free=1000)])) == 2
+    assert len(alerts([reading(0, disk=90)])) == 1
+    assert not alerts([])
 
 
-def test_coleta_e_retencao(tmp_path, monkeypatch):
-    monkeypatch.setattr(pulse, "DB", tmp_path / "tempo.sqlite")
-    relogio = [100000]
-    monkeypatch.setattr(pulse, "time", type("Clock", (), {"time": lambda: relogio[0]}))
-    monkeypatch.setattr(pulse, "medir", lambda: (relogio[0], 5, 20, 10, 10**10, 10**11))
-    assert len(pulse.medidas(60)["dados"]) == 1
-    relogio[0] += 2
-    assert len(pulse.medidas(60)["dados"]) == 1
-    relogio[0] += 1
-    assert len(pulse.medidas(60)["dados"]) == 2
-    relogio[0] += 86401
-    assert len(pulse.medidas(60)["dados"]) == 1
+def test_metrics_limit(monkeypatch, tmp_path):
+    monkeypatch.setattr(history, "DATABASE", tmp_path / "test.sqlite")
+    client = TestClient(app)
+    samples = client.get("/metrics?limit=1").json()["samples"]
+    assert len(samples) == 1 and len(samples[0]) == 6
+    assert client.get("/metrics?limit=1201").status_code == 422
+
+
+def test_sampling_interval_and_retention(tmp_path, monkeypatch):
+    monkeypatch.setattr(history, "DATABASE", tmp_path / "test.sqlite")
+    monkeypatch.setattr(history, "sample", reading)
+    for now, count in [(100000, 1), (100002, 1), (100003, 2), (186404, 1)]:
+        monkeypatch.setattr(history.time, "time", lambda now=now: now)
+        assert len(history.recent_samples(60)) == count

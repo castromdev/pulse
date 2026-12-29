@@ -1,5 +1,3 @@
-"""Servidor local restrito ao próprio computador."""
-
 import uvicorn
 from fastapi.responses import JSONResponse
 
@@ -10,19 +8,16 @@ async def local(scope, receive, send):
     port = scope["server"][1]
     headers = dict(scope["headers"])
     host = headers.get(b"host", b"").decode("latin1")
-    permitido = host in (f"127.0.0.1:{port}", f"localhost:{port}")
-    origem = headers.get(b"origin", b"").decode("latin1")
-    if (
-        not permitido
-        or (origem and origem != "http://" + host)
-        or headers.get(b"sec-fetch-site") == b"cross-site"
-        and scope["path"] != "/"
-    ):
+    allowed = host in (f"127.0.0.1:{port}", f"localhost:{port}")
+    origin = headers.get(b"origin", b"").decode("latin1")
+    foreign_origin = origin and origin != "http://" + host
+    cross_site = headers.get(b"sec-fetch-site") == b"cross-site"
+    if not allowed or foreign_origin or (cross_site and scope["path"] != "/"):
         return await JSONResponse({"detail": "Use a página local."}, 403)(
             scope, receive, send
         )
 
-    async def enviar(message):
+    async def send_response(message):
         if message["type"] == "http.response.start":
             message["headers"].extend(
                 [
@@ -36,7 +31,7 @@ async def local(scope, receive, send):
             )
         await send(message)
 
-    await app(scope, receive, enviar)
+    await app(scope, receive, send_response)
 
 
 if __name__ == "__main__":
