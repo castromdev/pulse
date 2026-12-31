@@ -1,8 +1,48 @@
-# Pulse
+<kbd><a href="https://castromdev.github.io/pulse/"><img src="screenshots/cover.png" alt="Pulse in a desktop browser" width="100%"></a></kbd>
 
-Monitor local de CPU, memória e armazenamento. O painel exibe leituras reais, permite pausar o gráfico e exportar o intervalo visível em CSV. Funciona sem conta e sem serviços de telemetria.
+<br>
+<br>
 
-[Abrir no navegador](https://castromdev.github.io/pulse/) para explorar dados simulados ou analisar um CSV real exportado pelo aplicativo. A leitura do arquivo ocorre no próprio navegador. Para gerar os arquivos do site em `docs/`, execute `python build_static.py`.
+<p align="center">
+  <a href="https://castromdev.github.io/pulse/"><b>Open website</b></a> •
+  <a href="https://github.com/castromdev/pulse/tree/main"><b>Source code</b></a> •
+  <a href="#executar"><b>Run locally (PT)</b></a>
+</p>
+
+---
+
+## Pulse
+
+**Python · FastAPI · SQLite · Canvas**
+
+Pulse charts CPU, memory and disk usage over time. Open the website to explore simulated readings, or load a CSV from the local monitor. Your file stays in the browser.
+
+## How it looks
+
+- Switch between three minutes, fifteen minutes and one hour of readings.
+- Pause the chart to inspect a spike and export the visible interval as CSV.
+- Run the Python server locally to collect real readings from your computer.
+
+<div align="center">
+  <kbd><img src="screenshots/home.png" width="31%" alt="CPU activity"></kbd>
+  <kbd><img src="screenshots/review.png" width="31%" alt="Memory usage"></kbd>
+  <kbd><img src="screenshots/detail.png" width="31%" alt="Disk usage"></kbd>
+</div>
+
+<br>
+
+<details>
+<summary>See full screenshots</summary>
+
+  <kbd><img src="screenshots/home.png" width="100%" alt="CPU activity"></kbd>
+  <kbd><img src="screenshots/review.png" width="100%" alt="Memory usage"></kbd>
+  <kbd><img src="screenshots/detail.png" width="100%" alt="Disk usage"></kbd>
+
+</details>
+
+## Contributing
+
+[Open an issue](https://github.com/castromdev/pulse/issues/new) with the steps to reproduce the problem, your browser and what you expected to see. Remove personal data from screenshots before sharing.
 
 ## Executar
 
@@ -34,6 +74,11 @@ Os avisos indicam o que investigar. O programa não identifica nem encerra proce
 ```sh
 python -m pip install -r requirements-test.txt
 python -m pytest -q
+node --test test_browser.mjs
 ```
 
-Os testes usam séries de leituras artificiais para verificar os limites de alerta e um banco temporário para testar o histórico.
+O último comando requer Node.js e verifica a simulação e a leitura do CSV exportado. Os testes em Python usam séries de leituras artificiais para verificar os limites de alerta e um banco temporário para testar o histórico.
+
+## Versão estática
+
+Execute `python build_static.py` para gerar o site em `docs/`.
